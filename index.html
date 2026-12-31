@@ -1,114 +1,125 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf 8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mini catalogue</title>
-<link rel="stylesheet" href="style.css">
-<script src="https://unpkg.com/vue@3"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mini catalogue</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/vue@3"></script>
 </head>
+
 <body>
+
 <main id="app">
-<h1>{{ titre }}</h1>
 
-<div class="filtres">
+    <h1>{{ titre }}</h1>
 
-  <input
-    v-model="recherche"
-    type="search"
-    placeholder="Rechercher"
-    aria-label="Rechercher"
-  >
+    <div class="filtres">
 
-  <select v-model="categorie" aria-label="Catégorie">
-    <option value="toutes">Toutes les catégories</option>
-    <option value="Informatique">Informatique</option>
-    <option value="Audio">Audio</option>
-    <option value="Accessoires">Accessoires</option>
-  </select>
+        <input
+            v-model="recherche"
+            type="search"
+            placeholder="Rechercher"
+            aria-label="Rechercher"
+        >
 
-  <label>
-    <input v-model="enStock" type="checkbox">
-    En stock uniquement
-  </label>
+        <select v-model="categorie" aria-label="Catégorie">
+            <option value="toutes">Toutes les catégories</option>
+            <option value="Informatique">Informatique</option>
+            <option value="Audio">Audio</option>
+            <option value="Accessoires">Accessoires</option>
+        </select>
 
-</div>
+        <label>
+            <input v-model="enStock" type="checkbox">
+            En stock uniquement
+        </label>
 
-<p>
-  {{ produitsFiltres.length }} produit(s) sur {{ produits.length }}
-</p>
+    </div>
 
-<div class="grille">
-
-  <article v-for="p in produitsFiltres"
-         :key="p.id"
-         class="carte"
-         :class="{ rupture: p.stock === 0 }">
-
-    <p v-if="p.stock > 0">
-        En stock : {{ p.stock }}
+    <p>
+        {{ produitsFiltres.length }} produit(s) sur {{ produits.length }}
     </p>
 
-    <p v-else>
-       Rupture de stock
+    <div class="grille">
+
+        <article
+            v-for="p in produitsFiltres"
+            :key="p.id"
+            class="carte"
+            :class="{ rupture: p.stock === 0 }"
+        >
+
+            <p v-if="p.stock > 0">
+                En stock : {{ p.stock }}
+            </p>
+
+            <p v-else>
+                Rupture de stock
+            </p>
+
+            <h2>{{ p.nom }}</h2>
+
+            <p>{{ p.categorie }}</p>
+
+            <p class="prix">{{ p.prix }} DH</p>
+
+        </article>
+
+    </div>
+
+    <p v-if="produitsFiltres.length === 0">
+        Aucun produit ne correspond à ces filtres.
     </p>
 
-    <h2>{{ p.nom }}</h2>
-
-    <p>{{ p.categorie }}</p>
-
-    <p class="prix">{{ p.prix }} DH</p>
-
-  </article>
-
-
-  <p v-if="produitsFiltres.length === 0">
-  Aucun produit ne correspond à ces filtres.
-  </p>
-  
-</div>
 </main>
+
 <script>
 Vue.createApp({
-data() {
-    produits: [
-  { id: 1, nom: 'Clavier mécanique', categorie: 'Informatique', prix: 450, stock: 12 },
-  { id: 2, nom: 'Casque audio', categorie: 'Audio', prix: 600, stock: 0 },
-  { id: 3, nom: 'Souris', categorie: 'Informatique', prix: 90, stock: 30 },
-  { id: 4, nom: 'Écouteurs', categorie: 'Audio', prix: 200, stock: 20 },
-  { id: 5, nom: 'Webcam', categorie: 'Informatique', prix: 400, stock: 5 },
-  { id: 6, nom: 'Microphone', categorie: 'Audio', prix: 350, stock: 10 },
-  { id: 7, nom: 'Chargeur', categorie: 'Accessoires', prix: 80, stock: 25 },
-  { id: 8, nom: 'Support PC', categorie: 'Accessoires', prix: 150, stock: 12 },
-  { id: 9, nom: 'Clé USB', categorie: 'Accessoires', prix: 70, stock: 50 },
-];
 
-return {
-titre: 'Mini catalogue',
+    data() {
+        return {
+            titre: 'Mini catalogue',
 
-recherche: '',
-categorie: 'toutes',
-enStock: false,
+            recherche: '',
+            categorie: 'toutes',
+            enStock: false,
 
-computed: {
-  produitsFiltres() {
+            produits: [
+                { id: 1, nom: 'Clavier mécanique', categorie: 'Informatique', prix: 450, stock: 12 },
+                { id: 2, nom: 'Casque audio', categorie: 'Audio', prix: 600, stock: 0 },
+                { id: 3, nom: 'Souris', categorie: 'Informatique', prix: 90, stock: 30 },
+                { id: 4, nom: 'Écouteurs', categorie: 'Audio', prix: 200, stock: 20 },
+                { id: 5, nom: 'Webcam', categorie: 'Informatique', prix: 400, stock: 5 },
+                { id: 6, nom: 'Microphone', categorie: 'Audio', prix: 350, stock: 10 },
+                { id: 7, nom: 'Chargeur', categorie: 'Accessoires', prix: 80, stock: 25 },
+                { id: 8, nom: 'Support PC', categorie: 'Accessoires', prix: 150, stock: 12 },
+                { id: 9, nom: 'Clé USB', categorie: 'Accessoires', prix: 70, stock: 50 }
+            ]
+        };
+    },
 
-    const texte = this.recherche.trim().toLowerCase();
+    computed: {
 
-    return this.produits.filter((p) =>
-      p.nom.toLowerCase().includes(texte)
-      &&
-      (this.categorie === 'toutes' || p.categorie === this.categorie)
-      &&
-      (!this.enStock || p.stock > 0)
-    );
+        produitsFiltres() {
 
-  },
-},
+            const texte = this.recherche.trim().toLowerCase();
 
-};
-},
+            return this.produits.filter((p) =>
+                p.nom.toLowerCase().includes(texte)
+                &&
+                (this.categorie === 'toutes' || p.categorie === this.categorie)
+                &&
+                (!this.enStock || p.stock > 0)
+            );
+
+        }
+
+    }
+
 }).mount('#app');
 </script>
+
 </body>
 </html>
