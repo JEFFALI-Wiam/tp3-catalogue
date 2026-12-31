@@ -1,7 +1,5 @@
-
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +7,6 @@
     <link rel="stylesheet" href="style.css">
     <script src="https://unpkg.com/vue@3"></script>
 </head>
-
 <body>
 
 <main id="app">
@@ -75,6 +72,13 @@
 
             <p class="prix">{{ p.prix }} DH</p>
 
+            <button
+                @click="ajouter(p)"
+                :disabled="p.stock === 0"
+            >
+                Ajouter au panier
+            </button>
+
         </article>
 
     </div>
@@ -83,12 +87,40 @@
         Aucun produit ne correspond à ces filtres.
     </p>
 
+    <!-- PANIER -->
+    <section class="panier">
+
+        <h2>Panier : {{ panier.length }} article(s)</h2>
+
+        <p>Total : {{ total }} DH</p>
+
+        <p v-show="total >= 1000">
+            Livraison gratuite !
+        </p>
+
+        <ul>
+            <li v-for="(p, index) in panier" :key="index">
+                {{ p.nom }} - {{ p.prix }} DH
+            </li>
+        </ul>
+
+        <button
+            @click="vider"
+            :disabled="panier.length === 0"
+        >
+            Vider le panier
+        </button>
+
+    </section>
+
 </main>
 
 <script>
 
 Vue.createApp({
+
     data() {
+
         return {
 
             titre: 'Mini catalogue',
@@ -98,6 +130,8 @@ Vue.createApp({
             enStock: false,
             tri: 'nom',
 
+            panier: [],
+
             produits: [
                 { id: 1, nom: 'Clavier mécanique', categorie: 'Informatique', prix: 450, stock: 12 },
                 { id: 2, nom: 'Casque audio', categorie: 'Audio', prix: 600, stock: 0 },
@@ -106,7 +140,7 @@ Vue.createApp({
                 { id: 5, nom: 'Webcam', categorie: 'Informatique', prix: 400, stock: 5 },
                 { id: 6, nom: 'Microphone', categorie: 'Audio', prix: 350, stock: 10 },
                 { id: 7, nom: 'Chargeur', categorie: 'Accessoires', prix: 80, stock: 25 },
-                { id: 8, nom: 'Support PC', categorie: 'Accessoires', prix: 150, stock: 12 },
+                { id: 8, nom: 'Support PC', categorie: 'Accessoires', prix: 150, stock: 0 },
                 { id: 9, nom: 'Clé USB', categorie: 'Accessoires', prix: 70, stock: 50 }
             ]
 
@@ -115,32 +149,69 @@ Vue.createApp({
     },
 
     computed: {
+
         produitsFiltres() {
+
             const texte = this.recherche.trim().toLowerCase();
+
             const liste = this.produits.filter((p) =>
                 p.nom.toLowerCase().includes(texte)
-                && (this.categorie === 'toutes' || p.categorie === this.categorie)
-                && (!this.enStock || p.stock > 0)
-
+                &&
+                (this.categorie === 'toutes' || p.categorie === this.categorie)
+                &&
+                (!this.enStock || p.stock > 0)
             );
 
             if (this.tri === 'prix') {
+
                 return liste.sort((a, b) => a.prix - b.prix);
+
             }
 
             return liste.sort((a, b) =>
                 a.nom.localeCompare(b.nom)
             );
 
+        },
+
+        total() {
+
+            return this.panier.reduce(
+                (somme, p) => somme + p.prix,
+                0
+            );
+
         }
 
     },
+
     methods: {
+
         reinitialiser() {
+
             this.recherche = '';
             this.categorie = 'toutes';
             this.enStock = false;
             this.tri = 'nom';
+
+        },
+
+        ajouter(p) {
+
+            if (p.stock > 0) {
+                p.stock--;
+                this.panier.push(p);
+            }
+
+        },
+
+        vider() {
+
+            for (const p of this.panier) {
+                p.stock++;
+            }
+
+            this.panier = [];
 
         }
 
@@ -149,5 +220,6 @@ Vue.createApp({
 }).mount('#app');
 
 </script>
+
 </body>
 </html>
