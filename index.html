@@ -72,10 +72,11 @@
 
             <p class="prix">{{ p.prix }} DH</p>
 
-            <button
-                @click="ajouter(p)"
-                :disabled="p.stock === 0"
-            >
+        <button
+            @click="ajouter(p)"
+            :disabled="p.stock === 0"
+            :aria-label="'Ajouter ' + p.nom + ' au panier'"
+        >
                 Ajouter au panier
             </button>
 
