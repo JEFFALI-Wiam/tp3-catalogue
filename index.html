@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,6 +36,15 @@
             <input v-model="enStock" type="checkbox">
             En stock uniquement
         </label>
+
+        <select v-model="tri" aria-label="Trier par">
+            <option value="nom">Trier par nom</option>
+            <option value="prix">Trier par prix</option>
+        </select>
+
+        <button @click="reinitialiser">
+            Réinitialiser
+        </button>
 
     </div>
 
@@ -76,15 +86,17 @@
 </main>
 
 <script>
-Vue.createApp({
 
+Vue.createApp({
     data() {
         return {
+
             titre: 'Mini catalogue',
 
             recherche: '',
             categorie: 'toutes',
             enStock: false,
+            tri: 'nom',
 
             produits: [
                 { id: 1, nom: 'Clavier mécanique', categorie: 'Informatique', prix: 450, stock: 12 },
@@ -97,29 +109,45 @@ Vue.createApp({
                 { id: 8, nom: 'Support PC', categorie: 'Accessoires', prix: 150, stock: 12 },
                 { id: 9, nom: 'Clé USB', categorie: 'Accessoires', prix: 70, stock: 50 }
             ]
+
         };
+
     },
 
     computed: {
-
         produitsFiltres() {
-
             const texte = this.recherche.trim().toLowerCase();
-
-            return this.produits.filter((p) =>
+            const liste = this.produits.filter((p) =>
                 p.nom.toLowerCase().includes(texte)
-                &&
-                (this.categorie === 'toutes' || p.categorie === this.categorie)
-                &&
-                (!this.enStock || p.stock > 0)
+                && (this.categorie === 'toutes' || p.categorie === this.categorie)
+                && (!this.enStock || p.stock > 0)
+
             );
+
+            if (this.tri === 'prix') {
+                return liste.sort((a, b) => a.prix - b.prix);
+            }
+
+            return liste.sort((a, b) =>
+                a.nom.localeCompare(b.nom)
+            );
+
+        }
+
+    },
+    methods: {
+        reinitialiser() {
+            this.recherche = '';
+            this.categorie = 'toutes';
+            this.enStock = false;
+            this.tri = 'nom';
 
         }
 
     }
 
 }).mount('#app');
-</script>
 
+</script>
 </body>
 </html>
